@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MEMORA – Remember everything. Access anything.</title>
+<style>
+/* Schriften lokal: keine Verbindung zu Google beim Seitenaufruf */
+@font-face{font-family:'Space Grotesk';src:url('fonts/SpaceGrotesk-VariableFont_wght.ttf') format('truetype');font-weight:300 700;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('fonts/JetBrainsMono-Regular.ttf') format('truetype');font-weight:400 500;font-display:swap}
+</style>
+<style>
+:root{--out:#dcdcd6;--shell:#f6f6f2;--ink:#0c0c0c;--tx:#111;--tx2:rgba(17,17,17,.62);--tx3:rgba(17,17,17,.32);--lime:#ccff00;--em:#10b981;--glass:rgba(255,255,255,.5);--line:rgba(0,0,0,.1);--ease:cubic-bezier(.4,0,.2,1);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:90px;height:100%}
+body{margin:0;background:var(--out);color:var(--tx);font:400 16px/1.55 'Space Grotesk','Helvetica Neue',Arial,sans-serif}
+h1,h2,h3{font-weight:500;letter-spacing:-.06em;line-height:.95;margin:0}
+a{color:inherit}
+.mono{font:500 10px 'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:.2em}
+.shell{position:relative;max-width:1600px;margin:12px auto;background:var(--shell);border-radius:2.5rem;box-shadow:0 0 0 1px var(--line),0 25px 50px -12px rgba(0,0,0,.25);overflow:hidden}
+.shell::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.15;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");z-index:60}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px;position:relative;z-index:2}
+section{padding:110px 0;position:relative}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:1.5rem}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 1px rgba(0,0,0,.45);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+h2{font-size:clamp(34px,5.4vw,68px);max-width:880px}
+.lead{color:var(--tx2);max-width:620px;margin:24px 0 0;font-size:18px}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--lime);color:#000;font:700 16px 'Space Grotesk',sans-serif;border:0;border-radius:9999px;padding:1rem 2rem;text-decoration:none;cursor:pointer;box-shadow:0 0 30px rgba(204,255,0,.55);transition:transform .3s var(--ease)}
+.btn:hover{transform:scale(1.05)}
+.btn.sm{padding:.55rem 1.1rem;font-size:14px;background:#111;color:#fff;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--tx);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+/* header */
+header{position:fixed;z-index:70;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;max-width:1600px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.pill{display:flex;gap:4px;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:9999px;padding:6px}
+.pill a{text-decoration:none;color:rgba(17,17,17,.7);padding:8px 16px;border-radius:9999px;font-size:14px;transition:background .3s var(--ease)}
+.pill a:hover{background:rgba(0,0,0,.06);color:#000}
+.hr{display:flex;justify-content:flex-end;align-items:center;gap:16px}
+.hr .mono{display:flex;gap:8px;align-items:center;color:var(--tx2)}
+.burger{display:none;grid-column:3;justify-self:end;background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:9999px;padding:10px 18px;font:500 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.15em;color:var(--tx);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.menu{display:none;position:fixed;inset:0;z-index:90;background:var(--shell);padding:calc(24px + env(safe-area-inset-top,0px)) 28px 28px;flex-direction:column}
+.menu.open{display:flex}
+.menu button{align-self:flex-end;background:none;border:1px solid var(--line);border-radius:9999px;padding:10px 18px;font:500 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.15em;margin-bottom:18px}
+.menu a{font-size:40px;letter-spacing:-.06em;text-decoration:none;padding:12px 0;border-bottom:1px solid var(--line)}
+/* hero */
+.hero{min-height:100svh;padding:0;background:radial-gradient(ellipse 80% 70% at 30% 35%,#fff 0%,rgba(255,255,255,0) 70%),var(--shell)}
+.hero .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.045) 1px,transparent 1px);background-size:60px 60px;-webkit-mask-image:radial-gradient(ellipse at 30% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 30% 40%,#000 20%,transparent 75%)}
+.orb{position:absolute;border-radius:50%;filter:blur(120px);pointer-events:none}
+.geo{position:absolute;right:0;bottom:0;height:92%;width:min(56%,760px);-webkit-mask-image:linear-gradient(to left,#000 55%,transparent);mask-image:linear-gradient(to left,#000 55%,transparent)}
+.net,.wave{position:absolute;left:0;bottom:0;width:100%;pointer-events:none}
+.net{height:46%;width:62%}.wave{height:30%}
+.hero .wrap{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-top:150px;padding-bottom:72px}
+.lock{display:flex;align-items:center;gap:22px}
+.lock svg{width:64px;height:72px;flex:none}
+.lock b{display:block;font-weight:500;font-size:clamp(30px,4.6vw,52px);letter-spacing:.3em;line-height:1}
+.lock span{display:block;margin-top:10px;font-size:clamp(14px,1.6vw,18px);color:var(--tx2);letter-spacing:-.01em}
+.sub{max-width:520px;color:var(--tx2);font-size:18px;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.float{animation:float 6s infinite ease-in-out}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(190px,auto);gap:16px;margin-top:56px}
+.bc{border-radius:2.5rem;border:1px solid var(--line);padding:32px;position:relative;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:border-color .3s var(--ease)}
+.bc:hover{border-color:rgba(160,200,0,.8)}
+.bc h3{font-size:clamp(24px,2.6vw,34px);margin-bottom:14px}
+.bc p{margin:0;color:var(--tx2);font-size:15px}
+.big{grid-column:span 2;grid-row:span 2}.tall{grid-row:span 2}
+.bc.acc{background:var(--lime);border-color:var(--lime)}.bc.acc p{color:rgba(0,0,0,.7)}
+.bc ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
+.bc li{display:flex;gap:10px;align-items:center;font-size:15px}
+.bc li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--em);flex:none}
+.sw{display:grid;gap:10px;margin-top:22px}
+.sw span{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:1rem;background:rgba(0,0,0,.04);border:1px solid var(--line);font:500 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.1em}
+.sw span i{width:14px;height:14px;border-radius:5px;background:#111}
+.sw span:nth-child(2) i{background:var(--lime);box-shadow:0 0 0 1px rgba(0,0,0,.3)}.sw span:nth-child(3) i{background:var(--em)}.sw span:nth-child(4) i{background:#999}
+/* relevanz */
+.rel{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+.rel .glass{padding:28px;transition:border-color .3s var(--ease)}
+.rel .glass:hover{border-color:rgba(160,200,0,.8)}
+.rel h3{font-size:26px;margin-bottom:12px}
+.rel p{margin:0;color:var(--tx2);font-size:15px}
+/* contrast */
+.inv{background:var(--ink);color:#ebebeb;border-radius:4rem 4rem 0 0}
+.inv .lead{color:rgba(235,235,235,.6)}
+.steps{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;margin-top:56px;align-items:start}
+.st{display:flex;gap:20px;padding:26px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.st .n{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;font:500 12px 'JetBrains Mono',monospace}
+.st h3{font-size:28px;margin-bottom:8px}.st p{margin:0;color:rgba(235,235,235,.6);font-size:15px}
+.inv .glass{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);padding:30px;color:#ebebeb}
+.inv .glass h3{font-size:26px;margin-bottom:6px}
+.inv .glass ul{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px;color:rgba(235,235,235,.75);font-size:15px}
+.inv .glass li::before{content:"●";color:var(--lime);margin-right:10px;font-size:10px}
+/* chat */
+.chat{margin-top:48px;border-radius:2rem;overflow:hidden;border:1px solid var(--line);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 30px 60px -30px rgba(0,0,0,.25)}
+.ch{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.6)}
+.av{width:32px;height:32px;flex:none;border-radius:.75rem;background:var(--lime);color:#000;display:grid;place-items:center;font-weight:700;font-size:15px}
+.ch .mono{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--tx2);text-align:right}
+.msgs{height:520px;overflow-y:auto;padding:26px 22px;display:flex;flex-direction:column;gap:18px}
+.m{max-width:min(720px,92%);animation:in .4s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.m.u{align-self:flex-end;background:var(--lime);color:#000;padding:12px 18px;border-radius:1.5rem 1.5rem .4rem 1.5rem;font-size:16px}
+.m.a{display:flex;gap:12px;align-items:flex-start}
+.m.a .bd{flex:1;min-width:0}
+.log{display:grid;gap:6px;margin-bottom:12px}
+.log div{display:flex;gap:8px;align-items:center;color:var(--tx3);transition:color .3s}
+.log div i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.log div.on{color:var(--tx)}.log div.on i{animation:pulse 1s infinite}
+.log div.ok{color:var(--em)}
+.at{background:var(--glass);border:1px solid var(--line);border-radius:.4rem 1.5rem 1.5rem 1.5rem;padding:14px 18px;font-size:16px;display:none;white-space:pre-wrap}
+.at.show{display:block}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.srcs span{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:1rem;padding:8px 12px;background:rgba(255,255,255,.7);font-size:13px}
+.srcs span em{font:500 10px 'JetBrains Mono',monospace;font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:var(--tx2)}
+.inp{border-top:1px solid var(--line);padding:16px 22px;background:rgba(255,255,255,.6)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{font:400 14px 'Space Grotesk',sans-serif;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:9999px;padding:8px 14px;cursor:pointer;color:var(--tx);transition:border-color .3s var(--ease),background .3s}
+.chips button:hover:not(:disabled){border-color:#8aa800;background:#fff}
+.chips button:disabled{opacity:.4;cursor:default}
+.fake{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:9999px;padding:8px 8px 8px 20px;background:#fff;color:var(--tx3)}
+.fake i{width:36px;height:36px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font-style:normal;color:#000}
+.note{margin-top:16px;color:var(--tx2);font-size:13px}
+footer{position:relative;background:#000;color:#ebebeb;padding:56px 0 40px;overflow:hidden}
+footer .wm{position:absolute;left:50%;bottom:-.18em;transform:translateX(-50%);font-size:clamp(80px,17vw,230px);letter-spacing:-.06em;font-weight:700;opacity:.05;white-space:nowrap;line-height:1;pointer-events:none}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;color:rgba(235,235,235,.6)}
+footer p{margin:0;max-width:620px;font-size:14px}
+@media(max-width:960px){
+header{grid-template-columns:1fr auto;padding:0 20px}.pill,.hr{display:none}.burger{display:block}
+.bento,.rel,.steps{grid-template-columns:1fr 1fr}.big{grid-column:span 2}.steps{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+.shell{margin:0;border-radius:0}.wrap{padding:0 20px}section{padding:80px 0}
+.bento,.rel,.two{grid-template-columns:1fr}.big{grid-column:auto;grid-row:auto}.tall{grid-row:auto}
+.geo{width:90%;height:55%;opacity:.7;top:30%;bottom:auto}.hero .wrap{padding-top:110px}.lock svg{width:44px;height:50px}.lock b{letter-spacing:.2em}
+.msgs{height:480px}form{padding:22px}.inv{border-radius:2.5rem 2.5rem 0 0}
+}
+.sch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:40px;padding:18px;border:1px dashed rgba(0,0,0,.3);border-radius:1.5rem}
+.sch .lb{flex-basis:100%;color:var(--tx2)}.sch b{font-weight:400;color:var(--tx3)}
+.nd{padding:8px 14px;border-radius:9999px;border:1px solid var(--line);background:rgba(255,255,255,.7);font:500 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em;transition:background .3s,box-shadow .3s}
+.nd.on{background:var(--lime);border-color:#000;box-shadow:0 0 22px rgba(204,255,0,.7)}
+.stage{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;margin-top:24px;align-items:start}
+.app{position:sticky;top:90px;border-radius:2rem;overflow:hidden;border:1px solid var(--line);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 30px 60px -30px rgba(0,0,0,.25)}
+.panes{display:grid;grid-template-columns:1fr 1fr;height:470px}
+.doc{background:#fff;padding:16px;border-right:1px solid var(--line);font-size:13px;overflow:hidden}
+.doc h4{margin:6px 0 0;font:500 17px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.04em}
+.doc ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:5px;counter-reset:s}
+.doc li{counter-increment:s;position:relative;padding:6px 8px 6px 28px;border-radius:.6rem;transition:background .3s}
+.doc li::before{content:counter(s);position:absolute;left:9px;top:8px;font:500 10px 'JetBrains Mono',monospace;color:var(--tx2)}
+.doc li.hl{background:#bfe3c4}
+.cp{display:flex;flex-direction:column;min-width:0}
+.cp .msgs{height:auto;flex:1;min-height:0;padding:12px;gap:10px;font-size:13px}
+.cp .m{animation:none}.cp .at{display:block;font-size:13px;padding:10px 12px}.cp .m.u{padding:8px 12px;font-size:13px}.m.u:empty{display:none}
+.sts{padding:10px 14px;border-top:1px solid var(--line);font:500 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--tx2);display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.6)}
+.w{position:relative;padding-left:28px}
+.tr{position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.pk{position:absolute;left:3px;top:0;width:16px;height:16px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 1px #000,0 0 18px rgba(204,255,0,.8);transition:top .5s var(--ease);z-index:2}
+.r{border-radius:1rem;border:1px solid var(--line);background:rgba(255,255,255,.45);padding:9px 14px;margin-bottom:6px;transition:opacity .3s}
+.r .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.r .n{font-weight:500}.r .g{font:500 10px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--tx2)}
+.r.done{opacity:.55}.r.on{background:#fff;border-color:rgba(0,0,0,.35);box-shadow:inset 4px 0 0 var(--lime)}
+.dt{display:none}.r.on .dt{display:block}
+.dt p{margin:6px 0;font-size:14px;color:var(--tx2)}
+.db{font:12px/1.6 'JetBrains Mono',monospace;background:rgba(0,0,0,.05);border-radius:.7rem;padding:8px 12px}
+.ok{background:#bfe3c4;padding:1px 4px;border-radius:4px}.no{background:#ffd3b0;padding:1px 4px;border-radius:4px}
+.sc{margin-top:8px;font-size:11px;color:var(--tx2)}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.ctl .btn{padding:.55rem 1.1rem;font-size:14px}.ctl .mono{margin-left:auto;color:var(--tx2)}
+.rel.sm{margin-top:28px}.rel.sm .glass{padding:20px}.rel.sm h3{font-size:20px;margin-bottom:8px}.rel.sm p{font-size:14px}
+@media(max-width:960px){.stage{grid-template-columns:1fr}.app{position:static}}
+@media(max-width:640px){.panes{grid-template-columns:1fr;height:auto}.doc{border-right:0;border-bottom:1px solid var(--line)}.cp .msgs{min-height:320px}}
+.rg,.fp{transform-box:fill-box;transform-origin:center}
+.rg{animation:ring 3.8s ease-out infinite}.rg.d2{animation-delay:1.9s}
+.fp{animation:beat 2.8s ease-in-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.6}100%{transform:scale(3.2);opacity:0}}
+@keyframes beat{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.rg,.fp,.float,.dot{animation:none}}
+.pill{position:absolute;left:auto;right:50%;top:50%;transform:translate(50%,-50%);height:52px;max-width:470px;overflow:hidden;white-space:nowrap;transition:right .5s var(--ease),transform .5s var(--ease),max-width .5s var(--ease),height .5s var(--ease),padding .5s var(--ease),background .4s,box-shadow .4s}
+.hr{grid-column:3;transition:opacity .3s var(--ease)}
+.hr.h{opacity:0;pointer-events:none}
+.pill .k{display:none}
+.pill.c{right:40px;transform:translate(0,-50%);max-width:26px;height:26px;padding:0;background:var(--lime);border-color:rgba(0,0,0,.55);box-shadow:0 0 14px rgba(204,255,0,.55);cursor:pointer}
+.pill.c a{opacity:0;pointer-events:none;transition:opacity .15s}
+.pill.c .k{display:inline-block;background:var(--lime);color:#000}
+.pill.c.o{max-width:620px;height:52px;padding:6px;background:rgba(255,255,255,.7);border-color:var(--line);box-shadow:none;cursor:auto}
+.pill.c.o a{opacity:1;pointer-events:auto;transition:opacity .3s .15s,background .3s var(--ease)}
+@media(prefers-reduced-motion:reduce){.pill,.pill a,.hr{transition:none}}
+.btn.hl{background:#111;color:#fff;box-shadow:0 0 0 2px var(--lime),0 0 30px rgba(204,255,0,.6)}
+.btn.hl .dot{animation:pulse 1.6s infinite}
+#umfrage{margin:40px 16px;padding:80px 0!important;border-radius:3rem;border:1px solid var(--line);overflow:hidden;background:radial-gradient(ellipse 60% 80% at 85% 0%,rgba(204,255,0,.38),transparent 70%),linear-gradient(rgba(0,0,0,.045) 1px,transparent 1px) 0 0/60px 60px,linear-gradient(90deg,rgba(0,0,0,.045) 1px,transparent 1px) 0 0/60px 60px,#eceee0}
+.sc2{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 30px}
+.sc2>span{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9999px;background:#fff;border:1px solid var(--line);font:500 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--tx2)}
+.btn svg{width:13px;height:13px}
+.legal{padding:70px 0 60px;border-top:1px solid var(--line)}
+.legal .cols{display:grid;grid-template-columns:1fr 1.6fr;gap:48px}
+.legal h3{font-size:26px;margin-bottom:16px}
+.legal h4{font:500 15px 'Space Grotesk',sans-serif;margin:20px 0 4px}
+.legal p{margin:0 0 8px;color:var(--tx2);font-size:14px}
+.legal a{color:var(--tx)}
+footer nav{display:flex;gap:20px}
+footer nav a{color:rgba(235,235,235,.8);font-size:14px}
+@media(max-width:960px){.legal .cols{grid-template-columns:1fr}}
+@media(max-width:640px){#umfrage{margin:24px 10px;border-radius:2rem;padding:56px 0!important}}
+</style>
+</head>
+<body>
+<header>
+<span></span>
+<nav class="pill" tabindex="0" aria-label="Navigation"><a href="#vision">Vision</a><a href="#funktion">Funktionsweise</a><a href="#beispiel">Beispiel</a><a href="#relevanz">Warum jetzt</a><a class="k" href="#umfrage">Zur Umfrage</a></nav>
+<div class="hr"><span class="mono"><span class="dot"></span>Studentisches Projekt · HS Kempten</span><a class="btn sm" href="#umfrage">Zur Preisumfrage</a></div>
+<button class="burger" id="bg">Menü</button>
+</header>
+<div class="menu" id="menu"><button id="cl">Schließen</button><a href="#vision">Vision</a><a href="#funktion">Funktionsweise</a><a href="#beispiel">Beispiel</a><a href="#relevanz">Warum jetzt</a><a href="#umfrage">Preisumfrage</a></div>
+
+<div class="shell" id="top">
+<section class="hero">
+<div class="grid"></div>
+<div class="orb" style="width:420px;height:420px;right:12%;top:8%;background:rgba(204,255,0,.45)"></div>
+<div class="orb" style="width:320px;height:320px;left:-6%;bottom:10%;background:rgba(16,185,129,.18)"></div>
+<svg class="geo" viewBox="0 0 640 720" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+<polygon points="40,0 250,110 250,215 40,105" fill="#e9e9e2"/>
+<polygon points="0,150 190,255 190,720 0,720" fill="#dedfd6"/>
+<polygon points="210,300 365,385 365,720 210,720" fill="#cfd0c6"/>
+<polygon points="385,395 405,385 405,720 385,720" fill="#ccff00"/>
+<polygon points="425,330 640,205 640,720 530,720 530,470 425,470" fill="#c4c5ba"/>
+<polygon points="425,330 530,330 530,350 425,350" fill="#fff" opacity=".6"/>
+</svg>
+<svg class="net" viewBox="0 0 600 420" preserveAspectRatio="xMinYMax meet" aria-hidden="true" fill="none" stroke="rgba(0,0,0,.14)">
+<path d="M10 40 80 190 20 280 150 340 230 150 80 190M230 150 350 250 150 340 330 410 350 250 480 180 480 330 330 410"/>
+<g fill="rgba(0,0,0,.45)" stroke="none"><circle cx="10" cy="40" r="4"/><circle cx="80" cy="190" r="6"/><circle cx="20" cy="280" r="4"/><circle cx="150" cy="340" r="6"/><circle cx="230" cy="150" r="5"/><circle cx="350" cy="250" r="6"/><circle cx="330" cy="410" r="4"/><circle cx="480" cy="180" r="4"/><circle cx="480" cy="330" r="5"/></g>
+<g transform="translate(80 190)"><animateMotion dur="34s" repeatCount="indefinite" path="M0 0l150 -40 l120 100 l130 -70 l0 150 l-150 80 l-180 -70 l-130 -60 l60 -90"/><circle class="rg" r="4" fill="none" stroke="rgba(120,160,0,.45)" stroke-width="1"/><circle class="rg d2" r="4" fill="none" stroke="rgba(120,160,0,.45)" stroke-width="1"/><circle class="fp" r="4" fill="#ccff00" fill-opacity=".85" stroke="rgba(0,0,0,.35)" stroke-width=".8"/></g>
+</svg>
+<svg class="wave" viewBox="0 0 1600 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110C300 170 600 60 900 120S1400 150 1600 100V260H0Z" fill="rgba(204,255,0,.12)"><animate attributeName="d" dur="14s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .2 1;.4 0 .2 1" values="M0 110C300 170 600 60 900 120S1400 150 1600 100V260H0Z;M0 140C300 70 600 170 900 110S1400 80 1600 130V260H0Z;M0 110C300 170 600 60 900 120S1400 150 1600 100V260H0Z"/></path><path d="M0 140C300 60 600 200 900 150S1400 60 1600 120V260H0Z" fill="rgba(0,0,0,.05)"><animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .2 1;.4 0 .2 1" values="M0 140C300 60 600 200 900 150S1400 60 1600 120V260H0Z;M0 120C300 190 600 80 900 140S1400 170 1600 140V260H0Z;M0 140C300 60 600 200 900 150S1400 60 1600 120V260H0Z"/></path><path d="M0 200C350 120 700 250 1000 200S1450 140 1600 190V260H0Z" fill="rgba(0,0,0,.06)"><animate attributeName="d" dur="12s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .2 1;.4 0 .2 1" values="M0 200C350 120 700 250 1000 200S1450 140 1600 190V260H0Z;M0 180C350 240 700 150 1000 210S1450 230 1600 180V260H0Z;M0 200C350 120 700 250 1000 200S1450 140 1600 190V260H0Z"/></path></svg>
+<div class="wrap">
+<div class="lock float">
+<svg viewBox="0 0 64 72" aria-hidden="true"><polygon points="0,10 14,0 14,60 0,60" fill="#111"/><polygon points="18,14 34,24 34,72 18,62" fill="#111"/><polygon points="38,24 64,6 64,72 50,72 50,40 38,46" fill="#111"/><polygon points="38,46 50,40 50,56 38,56" fill="#ccff00"/></svg>
+<div><b>MEMORA</b><span>Remember everything. Access anything.</span></div>
+</div>
+<div>
+<p class="sub">Der lokale KI-Wissensassistent, der Unternehmenswissen sichert, vernetzt und im Dialog verfügbar macht – sicher, effizient und individuell.</p>
+<div class="cta"><a class="btn" href="#beispiel">Beispieldurchlauf ansehen</a><a class="btn hl" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=-5MQGx2SgUKLLjbwqoscPq4MXsM7qmtOnHWeSBoTYCBUNE8zRDAzWFlSMzA4WlFZS1UwUTAxMDJLNS4u" target="_blank" rel="noopener"><span class="dot"></span>Preisumfrage starten <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6"/></svg></a></div>
+</div>
+</div>
+</section>
+
+<section id="vision"><div class="wrap">
+<h2>Wissenserhalt durch KI: sicher, effizient, individuell.</h2>
+<p class="lead">In Köpfen, Dokumenten, Projektordnern und Systemen steckt wertvolles Wissen – verstreut und oft nur wenigen zugänglich. MEMORA macht es für das ganze Unternehmen nutzbar, über einen einfachen Dialog.</p>
+<div class="bento">
+<div class="bc big"><h3>Sicher: lokal und kontrolliert</h3><p>MEMORA läuft auf Ihrer eigenen Infrastruktur. Rollenbasierte Berechtigungen sorgen dafür, dass Mitarbeiter nur freigegebene Informationen erhalten.</p><ul><li>Betrieb On-Premises</li><li>Keine notwendige Übertragung an öffentliche KI-Dienste</li><li>Sensible und personenbezogene Daten getrennt</li><li>Zugriffskontrolle nach Rollen</li></ul></div>
+<div class="bc tall"><h3>Individuell</h3><p>Angepasst an Ihre Quellen sowie IT- und Sicherheitsanforderungen.</p><div class="sw"><span><i></i>Dokumente</span><span><i></i>Interviews</span><span><i></i>Workshops</span><span><i></i>Projektordner</span></div></div>
+<div class="bc acc"><h3>Effizient</h3><p>Antworten statt Suchen – Fragen in natürlicher Sprache.</p></div>
+<div class="bc"><h3>Nachvollziehbar</h3><p>Jede Antwort verweist auf ihre Quellen.</p></div>
+</div>
+</div></section>
+
+<section class="inv" id="funktion"><div class="wrap">
+<h2>Erfassen, vernetzen, abrufen.</h2>
+<div class="steps">
+<div>
+<div class="st"><span class="n">01</span><div><h3>Erfassen</h3><p>PDF-, Word- und Excel-Dokumente, Netzlaufwerke, Arbeitsanweisungen und Handbücher – ergänzt durch Mitarbeiterinterviews und Wissensworkshops.</p></div></div>
+<div class="st"><span class="n">02</span><div><h3>Vernetzen</h3><p>Inhalte werden analysiert, strukturiert und verknüpft – unter Berücksichtigung von Zugriffsrechten zu einer zentralen, durchsuchbaren Wissensbasis.</p></div></div>
+<div class="st" style="border:0"><span class="n">03</span><div><h3>Abrufen</h3><p>Mitarbeiter fragen im Chat und erhalten verständliche Antworten mit Verweisen auf die Originaldokumente. Fehlende Informationen werden transparent benannt.</p></div></div>
+</div>
+<div class="glass float"><h3>Datenschutz &amp; Datensouveränität</h3><ul><li>Betrieb auf der eigenen Infrastruktur</li><li>Rollenbasierte Zugriffsmöglichkeiten</li><li>Trennung sensibler Informationen</li><li>Anpassung an Ihre Sicherheitsanforderungen</li></ul></div>
+</div>
+</div></section>
+
+<section id="beispiel"><div class="wrap">
+<h2>So läuft eine Anfrage durch die lokale KI.</h2>
+<p class="lead">Links die Arbeitsanweisung, rechts der Chat. Verfolgen Sie, welche Schichten der On-Premise-Architektur eine Frage durchläuft.</p>
+<div class="sch"><span class="mono lb">Unternehmensinfrastruktur (On-Premises)</span><span class="nd">Zugang</span><b>→</b><span class="nd">Frontend</span><b>→</b><span class="nd">Harness</span><b>→</b><span class="nd">Wissensbasis</span><b>→</b><span class="nd">Endpoint</span><b>→</b><span class="nd">Runner</span><b>→</b><span class="nd">Modell</span></div>
+<div class="stage">
+<div class="app">
+<div class="ch"><span class="av">M</span><b style="font-weight:500">MEMORA</b><span class="mono"><span class="dot"></span>Arbeitsplatz-Tablet</span></div>
+<div class="panes">
+<div class="doc"><span class="mono" style="color:var(--tx2)">Arbeitsanweisung · Beispiel</span><h4>Verstemmen der Lagerbuchse</h4><ol><li>Bauteile auf Beschädigung und Sauberkeit prüfen</li><li>Buchse in die Aufnahme einlegen</li><li>Verstemmwerkzeug zentrisch ansetzen</li><li>Verstemmkraft laut Prüfplan einstellen</li><li>Verstemmvorgang auslösen</li><li>Verstemmstellen per Sichtprüfung kontrollieren</li><li>Ergebnis im Prüfprotokoll dokumentieren</li></ol></div>
+<div class="cp"><div class="msgs" id="msgs"></div></div>
+</div>
+<div class="sts" id="sts"></div>
+</div>
+<div class="w" id="w"><div class="tr"></div><div class="pk" id="pk"></div></div>
+</div>
+<div class="ctl"><button class="btn" id="pb">Pause</button><button class="btn ghost" id="pv">Zurück</button><button class="btn ghost" id="nx">Weiter</button><span class="mono" id="cnt"></span></div>
+<p class="note">Beispiel zur Veranschaulichung: Anweisung, Fragen, Antworten und Quellen sind erfunden und stellen keine Messwerte oder Kundendaten dar.</p>
+</div></section>
+
+<section id="relevanz" style="padding:70px 0 40px"><div class="wrap">
+<h2 style="font-size:clamp(26px,3.4vw,40px)">Warum jetzt?</h2>
+<div class="rel sm"><div class="glass"><h3>Demografischer Wandel</h3><p>Erfahrene Mitarbeiter gehen, undokumentiertes Wissen geht mit.</p></div><div class="glass"><h3>Fachkräftemangel</h3><p>Neue Kollegen müssen schneller einsatzfähig werden.</p></div><div class="glass"><h3>Wachsende Komplexität</h3><p>Informationen verteilen sich auf immer mehr Systeme.</p></div><div class="glass"><h3>Datensouveränität</h3><p>Betriebswissen bleibt im eigenen Haus.</p></div></div>
+</div></section>
+
+<section id="umfrage"><div class="wrap">
+<h2 style="font-size:clamp(28px,4vw,52px)">Was ist Ihnen MEMORA wert?</h2>
+<p class="lead">Helfen Sie uns mit Ihrer Einschätzung zur Preisgestaltung. Die Umfrage enthält sieben kurze Fragen zu Bezahlmodell, Preis und Nutzen.</p>
+<div class="sc2"><span><span class="dot"></span>Anonym</span><span>ca. 2 Minuten</span><span>Microsoft Forms</span></div>
+<a class="btn" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=-5MQGx2SgUKLLjbwqoscPq4MXsM7qmtOnHWeSBoTYCBUNE8zRDAzWFlSMzA4WlFZS1UwUTAxMDJLNS4u" target="_blank" rel="noopener">Jetzt an der Umfrage teilnehmen <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6"/></svg></a>
+<p class="note">Die Umfrage öffnet sich in einem neuen Tab bei Microsoft Forms.</p>
+</div></section>
+
+<section class="legal" id="rechtliches"><div class="wrap"><div class="cols">
+<div id="impressum"><h3>Impressum</h3>
+<p>Studentisches Projekt im Rahmen der Lehrveranstaltung Business Modeling an der Hochschule Kempten.</p>
+<p><b>Stefan Schugg</b><br>Am Hauchen 10<br>87547 Missen</p>
+<p>E-Mail: <a href="mailto:stefan.schugg@stud.hs-kempten.de">stefan.schugg@stud.hs-kempten.de</a></p>
+<p>Verantwortlich für den Inhalt: Stefan Schugg, Anschrift wie oben</p></div>
+<div id="datenschutz"><h3>Datenschutz</h3>
+<h4>Hosting über GitHub Pages</h4><p>Diese Website wird über GitHub Pages bereitgestellt, einen Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA. Beim Aufruf der Seite verarbeitet GitHub technisch notwendige Daten, insbesondere Ihre IP-Adresse, und speichert sie laut eigenen Angaben zu Sicherheitszwecken. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren und zuverlässigen Betrieb der Website (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten in die USA übermittelt werden. Details: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+<h4>Keine Cookies, kein Tracking</h4><p>Diese Website setzt keine Cookies, verwendet keine Analyse- oder Tracking-Werkzeuge und bindet keine Inhalte externer Anbieter ein. Schriften werden lokal von diesem Server geladen.</p>
+<h4>Preisumfrage über Microsoft Forms</h4><p>Die Preisumfrage ist als Link zu Microsoft Forms eingebunden. Erst wenn Sie den Link anklicken, werden Daten an Microsoft übertragen. Die Umfrage ist anonym, Namen und E-Mail-Adressen werden nicht erfasst. Für die Verarbeitung bei Microsoft gilt die <a href="https://privacy.microsoft.com/de-de/privacystatement" target="_blank" rel="noopener">Datenschutzerklärung von Microsoft</a>.</p>
+<h4>Ihre Rechte</h4><p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO) sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>
+<p>Stand: 12/2026</p></div>
+</div></div></section>
+
+<footer><div class="wm" aria-hidden="true">MEMORA</div><div class="wrap"><p>Studentisches Projekt im Rahmen der Lehrveranstaltung Business Modeling an der Hochschule Kempten. Die dargestellten Funktionen beschreiben den konzeptionellen Stand.</p><nav><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav></div></footer>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var m=$("menu");$("bg").onclick=function(){m.classList.add("open")};$("cl").onclick=function(){m.classList.remove("open")};
+m.querySelectorAll("a").forEach(function(a){a.onclick=function(){m.classList.remove("open")}});
+var $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+var Q="Warum darf ich die Verstemmkraft nicht einfach erhöhen, wenn die Buchse locker sitzt?";
+var ANS="Eine höhere Kraft kann das Bauteil verformen und die Verstemmstelle schädigen. Deshalb gilt der Wert aus dem Prüfplan [1]. Bei lockerem Sitz zuerst Werkzeug und Aufnahme prüfen [2]. Über Abweichungen entscheidet die Schichtleitung.";
+var FIN='<span class="ok">Eine höhere Kraft kann das Bauteil verformen und die Verstemmstelle schädigen. Deshalb gilt der Wert aus dem Prüfplan [1].</span> <span class="ok">Bei lockerem Sitz zuerst Werkzeug und Aufnahme prüfen [2].</span> <span class="no">Über Abweichungen entscheidet die Schichtleitung.</span>';
+var SRC='<div class="srcs"><span>[1] Arbeitsanweisung, Schritt 4 <em>Dokument</em></span><span>[2] Interview Prozessexperte <em>Erfahrungswissen</em></span></div><div class="sc">Grün: belegt, orange: ohne Beleg</div>';
+var GR='<div class="m a"><span class="av">M</span><div class="bd"><div class="at">Fragen zur Anweisung? Ich antworte aus dem freigegebenen Wissen – mit Quellen.</div></div></div>';
+var S=[
+{n:"Eingabe",g:"Tablet",k:-1,p:"Die Mitarbeiterin liest die Arbeitsanweisung und stellt im Chat daneben eine Frage zum Hintergrund.",d:"„"+Q+"“"},
+{n:"Netzwerk und Zugang",g:"TLS, SSO, 2FA",k:0,p:"Die Verbindung bleibt im Firmennetz. Login per SSO und 2FA, danach wird die Rolle ermittelt.",d:"Anmeldung ok<br>Rolle: Fertigung"},
+{n:"Frontend",g:"Chat-Fenster",k:1,p:"Das Chat-Fenster schickt die Frage zusammen mit dem geöffneten Dokument an den Harness.",d:"Kontext: Arbeitsanweisung Verstemmen"},
+{n:"Harness",g:"Rechte und Tools",k:2,p:"Der Harness prüft, welche Quellen die Rolle sehen darf, und entscheidet: Für die Antwort braucht es Dokumente. Er startet die Wissenssuche.",d:"Tool: Dokumentensuche<br>Freigabe: Fertigung, Qualität"},
+{n:"Wissenssuche (RAG)",g:"Vektor-DB",k:3,p:"Die Frage wird in einen Vektor umgewandelt. Die Vektor-DB liefert die passendsten Textstücke aus Dokumenten und Interviews, der Harness baut daraus den Prompt.",d:"Treffer 1: Arbeitsanweisung, Schritt 4<br>Treffer 2: Interview Prozessexperte<br>Prompt: Regeln, Treffer, Frage"},
+{n:"Endpoint",g:"API",k:4,p:"Der Prompt geht per API an den Endpoint. Er prüft den Zugriff und reiht die Anfrage ein.",d:"POST /v1/chat/completions<br>Zugriff geprüft"},
+{n:"Runner",g:"GPU-Server",k:5,p:"Der Runner lädt das Modell auf die GPU im eigenen Haus und verarbeitet den Prompt.",d:"Modell lokal geladen<br>Keine Verbindung nach außen"},
+{n:"Modell (LLM)",g:"Sprachmodell",k:6,p:"Das Modell formuliert die Antwort Token für Token auf Basis der gelieferten Treffer.",d:""},
+{n:"Ausgabe",g:"Chat-Fenster",k:1,p:"Die Antwort läuft zurück. Der Harness prüft die Belege, das Chat-Fenster zeigt Quellen und markiert Unbelegtes.",d:FIN}
+];
+var STS=["Frage wird eingegeben","Anmeldung wird geprüft","Frage wird gesendet","Rechte werden geprüft","Dokumente werden durchsucht","Anfrage wird übergeben","Modell wird vorbereitet","Antwort wird geschrieben","Antwort ist fertig"];
+$("w").insertAdjacentHTML("beforeend",S.map(function(s){return '<div class="r"><div class="hd"><span class="n">'+s.n+'</span><span class="g">'+s.g+'</span></div><div class="dt"></div></div>'}).join(""));
+var rows=$$("#w .r"),cur=0,playing=true,tm=0,st=0;
+function stop(){clearInterval(st);st=0}
+function render(i){
+rows.forEach(function(r,j){r.classList.toggle("on",j===i);r.classList.toggle("done",j<i);r.querySelector(".dt").innerHTML=""});
+var s=S[i];
+rows[i].querySelector(".dt").innerHTML="<p>"+s.p+"</p>"+(s.d?'<div class="db">'+s.d+"</div>":"");
+$$(".nd").forEach(function(n,j){n.classList.toggle("on",j===s.k)});
+$$(".doc li")[3].classList.toggle("hl",i>=4);
+$("sts").innerHTML='<span class="dot"></span>'+STS[i];
+$("cnt").textContent="Schritt "+(i+1)+" von "+S.length;
+var a=i>=7?'<div class="m a"><span class="av">M</span><div class="bd"><div class="at" id="ba">'+(i===8?FIN:"")+"</div>"+(i===8?SRC:"")+"</div></div>":"";
+$("msgs").innerHTML=GR+'<div class="m u" id="bq">'+(i>0?Q:"")+"</div>"+a;
+if(i===0){var k=0;st=setInterval(function(){k++;$("bq").textContent=Q.slice(0,k);if(k>=Q.length)stop()},22)}
+if(i===7){var wd=ANS.split(" "),n=0;st=setInterval(function(){n++;$("ba").textContent=wd.slice(0,n).join(" ");$("msgs").scrollTop=$("msgs").scrollHeight;if(n>=wd.length)stop()},55)}
+$("msgs").scrollTop=$("msgs").scrollHeight;
+requestAnimationFrame(function(){var r=rows[i];$("pk").style.top=(r.offsetTop+r.querySelector(".hd").offsetHeight/2+1)+"px"});
+}
+function label(){$("pb").textContent=playing?"Pause":(cur===S.length-1?"Nochmal":"Abspielen")}
+function schedule(){clearTimeout(tm);if(!playing)return;tm=setTimeout(function(){if(cur<S.length-1)go(cur+1);else{playing=false;label()}},cur===0?2400:cur===7?2600:1800)}
+function go(i){stop();cur=i;render(i);schedule();label()}
+$("pb").onclick=function(){if(!playing&&cur===S.length-1){playing=true;go(0)}else{playing=!playing;schedule();label()}};
+$("pv").onclick=function(){playing=false;go(Math.max(0,cur-1))};
+$("nx").onclick=function(){playing=false;go(Math.min(S.length-1,cur+1))};
+render(0);
+var started=false;new IntersectionObserver(function(e){if(e[0].isIntersecting&&!started){started=true;go(0)}},{threshold:.25}).observe($("beispiel"));
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches){$$("animateMotion,animate").forEach(function(e){e.parentNode.removeChild(e)})}
+var pl=document.querySelector(".pill"),hr=document.querySelector(".hr");
+function nb(){var c=(window.scrollY||document.documentElement.scrollTop)>40;pl.classList.toggle("c",c);hr.classList.toggle("h",c);pl.classList.remove("o")}
+window.addEventListener("scroll",nb,{passive:true});nb();
+pl.addEventListener("click",function(e){if(pl.classList.contains("c")&&!pl.classList.contains("o")){pl.classList.add("o");e.stopPropagation()}else if(e.target.closest("a")){pl.classList.remove("o")}});
+pl.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&pl.classList.contains("c")&&!pl.classList.contains("o")){e.preventDefault();pl.classList.add("o")}else if(e.key==="Escape"){pl.classList.remove("o")}});
+document.addEventListener("click",function(e){if(!pl.contains(e.target))pl.classList.remove("o")});
+</script>
+</body>
+</html>
