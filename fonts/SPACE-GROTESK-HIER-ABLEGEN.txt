@@ -1,0 +1,8 @@
+Space Grotesk fehlt noch in diesem Ordner.
+
+1. fonts.google.com/specimen/Space+Grotesk öffnen
+2. "Get font" > "Download all" wählen
+3. Aus der ZIP-Datei die Datei "SpaceGrotesk-VariableFont_wght.ttf" in diesen Ordner "fonts" kopieren
+4. Diese Hinweisdatei kann danach gelöscht werden.
+
+Bis dahin zeigt die Website eine Ersatzschrift (Helvetica/Arial).
