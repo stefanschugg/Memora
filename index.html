@@ -94,9 +94,6 @@ header>*{pointer-events:auto}
 .anim .mk .p2{transition-delay:.14s}.anim .mk .p3{transition-delay:.28s}
 .anim .mk .nt{transition-delay:.75s;transform:scale(.4);transform-origin:50% 50%}
 .anim.is-active .mk polygon{opacity:1;transform:none}
-.mk .nt{filter:drop-shadow(0 0 0 rgba(204,255,0,0))}
-.is-active .mk .nt{animation:glow 1.6s 1.2s var(--ease) both}
-@keyframes glow{40%{filter:drop-shadow(0 0 14px rgba(204,255,0,1)) drop-shadow(0 0 2px rgba(0,0,0,.4))}100%{filter:drop-shadow(0 0 6px rgba(204,255,0,.7))}}
 
 /* Folie 2: Vision */
 .vision .sl{justify-content:space-between}
@@ -282,7 +279,6 @@ footer nav a{color:rgba(235,235,235,.8);font-size:14px}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .anim .mk polygon,.anim .ph .slab,.anim .ph .tx{transition:none!important;transform:none!important;opacity:1!important}
-  .is-active .mk .nt{animation:none;filter:drop-shadow(0 0 6px rgba(204,255,0,.7))}
   .dot{animation:none}
 }
 </style>
